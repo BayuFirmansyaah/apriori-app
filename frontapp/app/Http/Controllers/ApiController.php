@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Activity;
 use App\Models\Rule;
 use App\Models\Report;
+use App\Models\PipelineLog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 
@@ -109,6 +110,48 @@ class ApiController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Report berhasil disimpan',
+        ]);
+    }
+
+    /**
+     * Simpan pipeline log (dipanggil oleh Python backend).
+     * Mendukung single log dan batch logs.
+     */
+    public function storeLogs(Request $request, $id)
+    {
+        $activity = Activity::findOrFail($id);
+
+        $logs = $request->input('logs', []);
+
+        // Support single log too
+        if (empty($logs) && $request->has('level')) {
+            $logs = [$request->all()];
+        }
+
+        $insertData = [];
+        foreach ($logs as $log) {
+            $insertData[] = [
+                'activity_id' => $activity->id,
+                'level' => $log['level'] ?? 'info',
+                'step' => $log['step'] ?? null,
+                'message' => $log['message'] ?? '',
+                'context' => isset($log['context']) ? json_encode($log['context']) : null,
+                'duration_ms' => $log['duration_ms'] ?? null,
+                'memory_mb' => $log['memory_mb'] ?? null,
+                'logged_at' => $log['logged_at'] ?? now(),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ];
+        }
+
+        // Batch insert
+        foreach (array_chunk($insertData, 100) as $chunk) {
+            PipelineLog::insert($chunk);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => count($insertData) . ' log(s) stored',
         ]);
     }
 }

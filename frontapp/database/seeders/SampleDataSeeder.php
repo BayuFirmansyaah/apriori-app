@@ -5,7 +5,9 @@ namespace Database\Seeders;
 use App\Models\Activity;
 use App\Models\Rule;
 use App\Models\Report;
+use App\Models\PipelineLog;
 use Illuminate\Database\Seeder;
+use Carbon\Carbon;
 
 class SampleDataSeeder extends Seeder
 {
@@ -98,6 +100,10 @@ class SampleDataSeeder extends Seeder
             ],
         ]);
 
+        // ---- Pipeline Logs untuk Aktivitas 1 ----
+        $baseTime = Carbon::now()->subMinutes(5);
+        $this->seedPipelineLogs($activity1->id, $baseTime);
+
         // ============================================
         // Aktivitas 2: Analisa Minimarket
         // ============================================
@@ -161,6 +167,10 @@ class SampleDataSeeder extends Seeder
             ],
         ]);
 
+        // ---- Pipeline Logs untuk Aktivitas 2 ----
+        $baseTime2 = Carbon::now()->subMinutes(10);
+        $this->seedPipelineLogs($activity2->id, $baseTime2, 3420, 8);
+
         // ============================================
         // Aktivitas 3: Sedang Diproses (demo status)
         // ============================================
@@ -175,8 +185,80 @@ class SampleDataSeeder extends Seeder
         ]);
 
         $this->command->info('✅ Sample data berhasil di-seed!');
-        $this->command->info("   - 2 aktivitas selesai (dengan rules & report)");
+        $this->command->info("   - 2 aktivitas selesai (dengan rules, report & pipeline logs)");
         $this->command->info("   - 1 aktivitas sedang diproses (demo status)");
         $this->command->info("   - Total 20 association rules");
+    }
+
+    /**
+     * Seed realistic pipeline logs for an activity.
+     */
+    private function seedPipelineLogs(int $activityId, Carbon $baseTime, int $transactions = 1250, int $rules = 12): void
+    {
+        $t = clone $baseTime;
+
+        $logs = [
+            // System start
+            ['level' => 'info', 'step' => 'system', 'message' => 'Pipeline dimulai', 'duration_ms' => null, 'memory_mb' => 45.2, 'context' => ['activity_id' => $activityId, 'file_path' => 'uploads/sample.xlsx']],
+
+            // Step 1: Read file
+            ['level' => 'info', 'step' => 'read_file', 'message' => '▶ Mulai: Membaca file: sample.xlsx', 'duration_ms' => null, 'memory_mb' => 45.8, 'context' => null],
+            ['level' => 'info', 'step' => 'read_file', 'message' => '✓ Selesai: Membaca file: sample.xlsx', 'duration_ms' => 342.5, 'memory_mb' => 68.4, 'context' => ['duration_formatted' => '342ms', 'memory_delta_mb' => 22.6]],
+            ['level' => 'info', 'step' => 'read_file', 'message' => "📊 Data mentah berhasil dibaca: {$transactions} baris, 5 kolom", 'duration_ms' => null, 'memory_mb' => 68.4, 'context' => ['rows' => $transactions, 'columns' => 5]],
+            ['level' => 'debug', 'step' => 'read_file', 'message' => 'Kolom yang terdeteksi', 'duration_ms' => null, 'memory_mb' => 68.4, 'context' => ['columns' => ['No', 'Tanggal', 'Nama Barang', 'Jumlah', 'Total']]],
+
+            // Step 2: Normalize
+            ['level' => 'info', 'step' => 'normalize', 'message' => '▶ Mulai: OpenAI: Generate kode normalisasi', 'duration_ms' => null, 'memory_mb' => 68.4, 'context' => null],
+            ['level' => 'info', 'step' => 'normalize', 'message' => '✓ Selesai: OpenAI: Generate kode normalisasi', 'duration_ms' => 2847.3, 'memory_mb' => 69.1, 'context' => ['duration_formatted' => '2.85s', 'memory_delta_mb' => 0.7]],
+            ['level' => 'info', 'step' => 'normalize', 'message' => '🤖 AI Generated Code: Kode normalisasi dari OpenAI', 'duration_ms' => null, 'memory_mb' => 69.1, 'context' => ['code' => "import pandas as pd\ndf_normalized = df.copy()\ndf_normalized = df_normalized.rename(columns={'No': 'transaction_id', 'Nama Barang': 'item'})\ndf_normalized = df_normalized[['transaction_id', 'item']]", 'code_lines' => 4]],
+            ['level' => 'info', 'step' => 'normalize', 'message' => '▶ Mulai: Eksekusi kode normalisasi', 'duration_ms' => null, 'memory_mb' => 69.1, 'context' => null],
+            ['level' => 'info', 'step' => 'normalize', 'message' => '✓ Selesai: Eksekusi kode normalisasi', 'duration_ms' => 156.8, 'memory_mb' => 72.3, 'context' => ['duration_formatted' => '157ms', 'memory_delta_mb' => 3.2]],
+            ['level' => 'info', 'step' => 'normalize', 'message' => "📊 Data setelah normalisasi: {$transactions} baris, 2 kolom", 'duration_ms' => null, 'memory_mb' => 72.3, 'context' => ['rows' => $transactions, 'columns' => 2]],
+
+            // Step 3: Clean
+            ['level' => 'info', 'step' => 'clean', 'message' => '▶ Mulai: OpenAI: Generate kode pembersihan', 'duration_ms' => null, 'memory_mb' => 72.3, 'context' => null],
+            ['level' => 'info', 'step' => 'clean', 'message' => '✓ Selesai: OpenAI: Generate kode pembersihan', 'duration_ms' => 1923.6, 'memory_mb' => 72.8, 'context' => ['duration_formatted' => '1.92s', 'memory_delta_mb' => 0.5]],
+            ['level' => 'info', 'step' => 'clean', 'message' => '🤖 AI Generated Code: Kode cleaning dari OpenAI', 'duration_ms' => null, 'memory_mb' => 72.8, 'context' => ['code' => "import pandas as pd\ndf_clean = df_normalized.copy()\ndf_clean = df_clean.dropna()\ndf_clean['item'] = df_clean['item'].str.strip().str.title()\ndf_clean = df_clean.drop_duplicates()", 'code_lines' => 5]],
+            ['level' => 'info', 'step' => 'clean', 'message' => '▶ Mulai: Eksekusi kode pembersihan', 'duration_ms' => null, 'memory_mb' => 72.8, 'context' => null],
+            ['level' => 'info', 'step' => 'clean', 'message' => '✓ Selesai: Eksekusi kode pembersihan', 'duration_ms' => 89.2, 'memory_mb' => 73.1, 'context' => ['duration_formatted' => '89ms', 'memory_delta_mb' => 0.3]],
+            ['level' => 'info', 'step' => 'clean', 'message' => "📊 Data setelah pembersihan: " . ($transactions - 18) . " baris, 2 kolom", 'duration_ms' => null, 'memory_mb' => 73.1, 'context' => ['rows' => $transactions - 18, 'columns' => 2]],
+            ['level' => 'info', 'step' => 'clean', 'message' => 'Data yang dihapus: 18 baris', 'duration_ms' => null, 'memory_mb' => 73.1, 'context' => ['rows_before' => $transactions, 'rows_after' => $transactions - 18, 'rows_removed' => 18]],
+
+            // Step 4: Apriori
+            ['level' => 'info', 'step' => 'apriori', 'message' => '▶ Mulai: Algoritma Apriori', 'duration_ms' => null, 'memory_mb' => 73.1, 'context' => null],
+            ['level' => 'info', 'step' => 'apriori', 'message' => '✓ Selesai: Algoritma Apriori', 'duration_ms' => 4521.7, 'memory_mb' => 89.6, 'context' => ['duration_formatted' => '4.52s', 'memory_delta_mb' => 16.5]],
+            ['level' => 'info', 'step' => 'apriori', 'message' => "Apriori selesai: {$rules} rules dari " . number_format($transactions) . " transaksi", 'duration_ms' => null, 'memory_mb' => 89.6, 'context' => ['total_transactions' => $transactions, 'total_rules' => $rules]],
+            ['level' => 'debug', 'step' => 'apriori', 'message' => 'Top rule dengan confidence tertinggi', 'duration_ms' => null, 'memory_mb' => 89.6, 'context' => ['antecedents' => 'Roti Tawar', 'consequents' => 'Mentega', 'support' => 0.0824, 'confidence' => 0.78, 'lift' => 3.25]],
+            ['level' => 'info', 'step' => 'apriori', 'message' => '▶ Mulai: Menyimpan rules ke database', 'duration_ms' => null, 'memory_mb' => 89.6, 'context' => null],
+            ['level' => 'info', 'step' => 'apriori', 'message' => '✓ Selesai: Menyimpan rules ke database', 'duration_ms' => 234.1, 'memory_mb' => 89.8, 'context' => ['duration_formatted' => '234ms']],
+            ['level' => 'info', 'step' => 'apriori', 'message' => "Rules berhasil disimpan ke database", 'duration_ms' => null, 'memory_mb' => 89.8, 'context' => ['count' => $rules]],
+
+            // Step 5: Report
+            ['level' => 'info', 'step' => 'report', 'message' => '▶ Mulai: OpenAI: Generate insights bisnis', 'duration_ms' => null, 'memory_mb' => 89.8, 'context' => null],
+            ['level' => 'info', 'step' => 'report', 'message' => '✓ Selesai: OpenAI: Generate insights bisnis', 'duration_ms' => 5234.9, 'memory_mb' => 90.2, 'context' => ['duration_formatted' => '5.23s', 'memory_delta_mb' => 0.4]],
+            ['level' => 'info', 'step' => 'report', 'message' => 'Insights berhasil di-generate', 'duration_ms' => null, 'memory_mb' => 90.2, 'context' => ['num_top_rules' => 3, 'num_insights' => 4, 'num_recommendations' => 5]],
+            ['level' => 'info', 'step' => 'report', 'message' => '▶ Mulai: OpenAI: Generate laporan naratif', 'duration_ms' => null, 'memory_mb' => 90.2, 'context' => null],
+            ['level' => 'info', 'step' => 'report', 'message' => '✓ Selesai: OpenAI: Generate laporan naratif', 'duration_ms' => 8156.2, 'memory_mb' => 91.0, 'context' => ['duration_formatted' => '8.16s', 'memory_delta_mb' => 0.8]],
+            ['level' => 'info', 'step' => 'report', 'message' => 'Laporan naratif berhasil di-generate', 'duration_ms' => null, 'memory_mb' => 91.0, 'context' => ['report_length' => 2847, 'report_html_tags' => 32]],
+            ['level' => 'info', 'step' => 'report', 'message' => '▶ Mulai: Menyimpan report ke database', 'duration_ms' => null, 'memory_mb' => 91.0, 'context' => null],
+            ['level' => 'info', 'step' => 'report', 'message' => '✓ Selesai: Menyimpan report ke database', 'duration_ms' => 45.3, 'memory_mb' => 91.1, 'context' => ['duration_formatted' => '45ms']],
+            ['level' => 'info', 'step' => 'report', 'message' => 'Report berhasil disimpan ke database', 'duration_ms' => null, 'memory_mb' => 91.1, 'context' => null],
+
+            // System done
+            ['level' => 'info', 'step' => 'system', 'message' => '✅ Pipeline selesai sukses', 'duration_ms' => null, 'memory_mb' => 91.1, 'context' => ['total_transactions' => $transactions, 'total_rules' => $rules, 'total_raw_rows' => $transactions]],
+        ];
+
+        foreach ($logs as $i => $log) {
+            PipelineLog::create([
+                'activity_id' => $activityId,
+                'level' => $log['level'],
+                'step' => $log['step'],
+                'message' => $log['message'],
+                'context' => $log['context'],
+                'duration_ms' => $log['duration_ms'],
+                'memory_mb' => $log['memory_mb'],
+                'logged_at' => $t->copy()->addMilliseconds($i * 800),
+            ]);
+        }
     }
 }

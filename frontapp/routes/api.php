@@ -16,3 +16,6 @@ Route::post('/activity/{id}/rules', [ApiController::class, 'storeRules']);
 
 // Simpan report
 Route::post('/activity/{id}/report', [ApiController::class, 'storeReport']);
+
+// Simpan pipeline logs (debug/profiling)
+Route::post('/activity/{id}/logs', [ApiController::class, 'storeLogs']);

@@ -109,7 +109,7 @@ class ActivityController extends Controller
      */
     public function show($id)
     {
-        $activity = Activity::with(['rules', 'report'])->findOrFail($id);
+        $activity = Activity::with(['rules', 'report', 'pipelineLogs'])->findOrFail($id);
 
         return view('detail', compact('activity'));
     }

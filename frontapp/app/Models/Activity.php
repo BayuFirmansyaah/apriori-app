@@ -41,6 +41,14 @@ class Activity extends Model
     }
 
     /**
+     * Get all pipeline logs for this activity.
+     */
+    public function pipelineLogs(): HasMany
+    {
+        return $this->hasMany(PipelineLog::class)->orderBy('logged_at', 'asc');
+    }
+
+    /**
      * Check if activity is completed.
      */
     public function isCompleted(): bool
