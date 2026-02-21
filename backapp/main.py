@@ -2,6 +2,9 @@
 Apriori App – Python Backend Service
 FastAPI entry point untuk menerima file dan menjalankan pipeline analisis.
 """
+import warnings
+warnings.filterwarnings("ignore", category=DeprecationWarning)
+warnings.filterwarnings("ignore", category=UserWarning)
 import os
 import shutil
 import logging

@@ -136,9 +136,9 @@ for PORT in 8000 5001; do
 done
 sleep 2
 
-# Start Laravel
+# Start Laravel (PHP built-in server with increased upload limits)
 cd "$FRONT_DIR"
-php artisan serve --port=8000 &
+php -d upload_max_filesize=100M -d post_max_size=110M -d memory_limit=256M -S 127.0.0.1:8000 -t public/ &
 LARAVEL_PID=$!
 printf "${GREEN}   ✓ Laravel   → http://localhost:8000  (PID: $LARAVEL_PID)${NC}\n"
 
@@ -154,8 +154,8 @@ printf "${YELLOW}   Menunggu Python backend siap...${NC}\n"
 RETRIES=0
 MAX_RETRIES=30
 while [ $RETRIES -lt $MAX_RETRIES ]; do
-    if curl -s http://localhost:5000/api/health > /dev/null 2>&1; then
-        printf "${GREEN}   ✓ Python    → http://localhost:5000  (PID: $PYTHON_PID)${NC}\n"
+    if curl -s http://localhost:5001/api/health > /dev/null 2>&1; then
+        printf "${GREEN}   ✓ Python    → http://localhost:5001  (PID: $PYTHON_PID)${NC}\n"
         break
     fi
     RETRIES=$((RETRIES + 1))

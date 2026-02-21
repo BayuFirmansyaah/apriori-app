@@ -31,7 +31,18 @@ def read_file(file_path: str) -> pd.DataFrame:
     try:
         if extension == '.csv':
             logger.info(f"Membaca file CSV: {file_path}")
-            df = pd.read_csv(file_path)
+            # Coba beberapa encoding umum
+            encodings = ['utf-8', 'latin-1', 'cp1252', 'iso-8859-1']
+            for enc in encodings:
+                try:
+                    df = pd.read_csv(file_path, encoding=enc)
+                    logger.info(f"File berhasil dibaca dengan encoding: {enc}")
+                    break
+                except (UnicodeDecodeError, UnicodeError):
+                    continue
+            else:
+                # Fallback: latin-1 accepts any byte
+                df = pd.read_csv(file_path, encoding='latin-1')
         elif extension in ['.xls', '.xlsx']:
             logger.info(f"Membaca file Excel: {file_path}")
             df = pd.read_excel(file_path, engine='openpyxl')

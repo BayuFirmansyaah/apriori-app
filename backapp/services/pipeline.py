@@ -91,6 +91,17 @@ def _safe_exec(code: str, local_vars: dict) -> dict:
     import numpy as np_lib
     import re as re_lib
     
+    allowed_modules = {
+        'pandas': pd_lib,
+        'numpy': np_lib,
+        're': re_lib,
+    }
+    
+    def _safe_import(name, *args, **kwargs):
+        if name in allowed_modules:
+            return allowed_modules[name]
+        raise ImportError(f"Import '{name}' tidak diizinkan")
+    
     safe_globals = {
         '__builtins__': {
             'len': len,
@@ -119,11 +130,7 @@ def _safe_exec(code: str, local_vars: dict) -> dict:
             'ValueError': ValueError,
             'TypeError': TypeError,
             'KeyError': KeyError,
-            '__import__': lambda name, *args, **kwargs: {
-                'pandas': pd_lib,
-                'numpy': np_lib,
-                're': re_lib,
-            }.get(name, (_ for _ in ()).throw(ImportError(f"Import '{name}' tidak diizinkan")))
+            '__import__': _safe_import,
         },
         'pd': pd_lib,
         'np': np_lib,

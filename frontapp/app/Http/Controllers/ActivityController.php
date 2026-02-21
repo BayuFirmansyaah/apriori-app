@@ -24,7 +24,7 @@ class ActivityController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'file' => 'required|file|mimes:csv,xls,xlsx|max:10240', // max 10MB
+            'file' => 'required|file|mimes:csv,xls,xlsx|max:102400', // max 100MB
             'title' => 'required|string|max:255',
         ], [
             'file.required' => 'File wajib diupload.',
