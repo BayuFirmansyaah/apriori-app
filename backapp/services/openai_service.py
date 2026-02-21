@@ -130,33 +130,36 @@ def generate_insights(rules_summary: str) -> dict:
 Tugasmu adalah menganalisis hasil association rules dari algoritma Apriori
 dan memberikan insight serta rekomendasi bisnis.
 
-Format response HARUS berupa JSON valid dengan struktur:
+Format response HARUS berupa JSON valid dengan TEPAT struktur berikut:
 {
     "top_rules": [
         {
-            "rule": "Jika membeli X, kemungkinan juga membeli Y",
-            "support": 0.xx,
-            "confidence": 0.xx,
-            "lift": 0.xx,
-            "interpretation": "Penjelasan singkat"
+            "rule": "Jika membeli Roti Tawar, kemungkinan besar juga membeli Mentega",
+            "support": 0.0824,
+            "confidence": 0.78,
+            "lift": 3.25,
+            "interpretation": "Pasangan produk sarapan paling kuat"
         }
     ],
     "insights": [
-        "Insight bisnis 1",
-        "Insight bisnis 2"
+        "Produk sarapan (Roti, Mentega, Susu, Selai) membentuk cluster pembelian yang sangat kuat",
+        "Pelanggan cenderung membeli kebutuhan pokok secara bersamaan — Beras, Minyak Goreng, dan Gula sering dibeli dalam satu transaksi"
     ],
     "recommendations": [
-        "Rekomendasi strategi 1",
-        "Rekomendasi strategi 2"
+        "Letakkan produk Roti Tawar berdekatan dengan Mentega dan Selai untuk meningkatkan impulse buying",
+        "Buat paket promo \"Sarapan Lengkap\" dan \"Paket Masak Praktis\" berdasarkan pola pembelian"
     ]
 }
 
-ATURAN:
+ATURAN PENTING:
 1. Gunakan Bahasa Indonesia
 2. Tulis dengan gaya yang mudah dipahami pemilik usaha (non-teknis)
-3. Fokus pada actionable insights
-4. Maksimal 5 top rules, 5 insights, 5 rekomendasi
-5. Output HANYA JSON, tanpa penjelasan tambahan
+3. Fokus pada actionable insights yang bisa langsung diterapkan
+4. top_rules: pilih 3-5 rules terpenting, WAJIB sertakan nilai support, confidence, lift (sebagai angka desimal, bukan persen)
+5. insights: 3-5 insight bisnis berupa kalimat deskriptif lengkap
+6. recommendations: 3-5 rekomendasi strategi yang konkret dan bisa langsung dilakukan
+7. Output HARUS JSON valid, TANPA markdown code block, TANPA penjelasan di luar JSON
+8. Setiap item di insights dan recommendations HARUS berupa string kalimat lengkap yang informatif
 """
 
     user_prompt = f"Berikut adalah ringkasan hasil analisis Apriori:\n\n{rules_summary}"
@@ -166,6 +169,32 @@ ATURAN:
     
     try:
         result = json.loads(response)
+        
+        # Validasi dan pastikan semua key ada
+        if "top_rules" not in result:
+            result["top_rules"] = []
+        if "insights" not in result:
+            result["insights"] = []
+        if "recommendations" not in result:
+            result["recommendations"] = []
+        
+        # Validasi format top_rules
+        validated_top_rules = []
+        for rule in result["top_rules"]:
+            validated_rule = {
+                "rule": str(rule.get("rule", "")),
+                "support": float(rule.get("support", 0)),
+                "confidence": float(rule.get("confidence", 0)),
+                "lift": float(rule.get("lift", 0)),
+                "interpretation": str(rule.get("interpretation", ""))
+            }
+            validated_top_rules.append(validated_rule)
+        result["top_rules"] = validated_top_rules
+        
+        # Pastikan insights dan recommendations berupa list of strings
+        result["insights"] = [str(i) for i in result["insights"]]
+        result["recommendations"] = [str(r) for r in result["recommendations"]]
+        
     except json.JSONDecodeError:
         logger.warning("Failed to parse insights JSON, returning raw text")
         result = {
@@ -180,7 +209,13 @@ ATURAN:
 
 def generate_report(analysis_summary: str, insights: dict) -> str:
     """
-    Step 4: Minta OpenAI untuk membuat laporan naratif.
+    Step 4: Minta OpenAI untuk membuat laporan naratif dalam format HTML.
+    
+    Format output harus menggunakan tag HTML sederhana:
+    - <h3> untuk judul bagian
+    - <p> untuk paragraf  
+    - <ul><li> untuk daftar
+    - <strong> untuk teks penting
     
     Returns:
         Laporan naratif dalam Bahasa Indonesia (HTML format)
@@ -188,22 +223,54 @@ def generate_report(analysis_summary: str, insights: dict) -> str:
     system_prompt = """Kamu adalah konsultan bisnis profesional.
 Tugasmu adalah membuat laporan analisis market basket yang lengkap dan informatif.
 
-ATURAN:
-1. Gunakan Bahasa Indonesia
-2. Gaya penulisan: profesional tapi mudah dipahami
-3. Seperti laporan dari konsultan bisnis untuk pemilik usaha
-4. Tidak terlalu teknis — hindari istilah statistik yang rumit
-5. Fokus pada cerita data, insight, dan rekomendasi aksi
-6. Format output: HTML sederhana (gunakan <h3>, <p>, <ul>, <li>, <strong>)
-7. Struktur laporan:
-   - Ringkasan Eksekutif
-   - Temuan Utama
-   - Pola Pembelian Konsumen
-   - Rekomendasi Strategi
-   - Kesimpulan
+ATURAN FORMAT WAJIB:
+1. Gunakan HANYA tag HTML berikut: <h3>, <p>, <ul>, <li>, <strong>
+2. JANGAN gunakan tag lain seperti <h1>, <h2>, <div>, <span>, <table>, <br>, dll
+3. JANGAN gunakan CSS inline atau atribut style
+4. JANGAN gunakan markdown, hanya HTML murni
+5. JANGAN bungkus output dalam code block
 
-Output HANYA HTML, tanpa markdown code block.
-"""
+STRUKTUR LAPORAN WAJIB (5 bagian, masing-masing diawali <h3>):
+1. <h3>Ringkasan Eksekutif</h3> — Paragraf singkat tentang jumlah transaksi, jumlah rules, dan temuan umum
+2. <h3>Temuan Utama</h3> — 3-5 poin temuan utama dalam <ul><li>, setiap poin menyebutkan nama produk dan angka (support/confidence/lift)
+3. <h3>Pola Pembelian Konsumen</h3> — Kelompokkan pola pembelian menjadi kategori (misal: Kebutuhan Sarapan, Kebutuhan Pokok, dll)
+4. <h3>Rekomendasi Strategi</h3> — 4-5 strategi konkret dalam <ul><li>, setiap poin diawali dengan judul tebal <strong>Judul:</strong>
+5. <h3>Kesimpulan</h3> — Satu paragraf yang merangkum dan memberikan estimasi dampak
+
+FORMAT PENULISAN:
+- Bahasa Indonesia, profesional tapi mudah dipahami
+- Seperti laporan dari konsultan bisnis untuk pemilik usaha
+- Tidak terlalu teknis, hindari istilah statistik yang rumit
+- Fokus pada cerita data dan aksi kongkret
+- Gunakan angka dan nama produk spesifik dari data
+
+CONTOH FORMAT OUTPUT YANG BENAR:
+<h3>Ringkasan Eksekutif</h3>
+<p>Berdasarkan analisis terhadap <strong>1.250 transaksi</strong> penjualan selama bulan Januari 2026, ditemukan <strong>12 pola asosiasi</strong> yang signifikan.</p>
+
+<h3>Temuan Utama</h3>
+<ul>
+<li><strong>Roti Tawar & Mentega</strong> adalah kombinasi terkuat — 78% pelanggan yang membeli roti tawar juga membeli mentega.</li>
+<li><strong>Deterjen & Pewangi Pakaian</strong> memiliki lift tertinggi (3.10), artinya pelanggan yang membeli deterjen memiliki kemungkinan 3x lebih besar membeli pewangi.</li>
+</ul>
+
+<h3>Pola Pembelian Konsumen</h3>
+<p>Terdapat tiga kelompok pola pembelian utama:</p>
+<ul>
+<li><strong>Kebutuhan Sarapan:</strong> Roti Tawar → Mentega → Selai, serta Susu Kotak → Roti Tawar</li>
+<li><strong>Kebutuhan Pokok:</strong> Beras → Minyak Goreng → Gula Pasir</li>
+</ul>
+
+<h3>Rekomendasi Strategi</h3>
+<ul>
+<li><strong>Penempatan Produk:</strong> Letakkan Roti Tawar berdekatan dengan Mentega dan Selai untuk memudahkan pelanggan.</li>
+<li><strong>Bundling Promo:</strong> Buat paket hemat "Sarapan Lengkap" (Roti + Mentega + Susu).</li>
+</ul>
+
+<h3>Kesimpulan</h3>
+<p>Data menunjukkan pelanggan memiliki pola pembelian yang terstruktur. Dengan menerapkan strategi yang tepat, diperkirakan dapat meningkatkan nilai belanja sebesar <strong>15-25%</strong>.</p>
+
+Output HANYA HTML seperti contoh di atas, tanpa kata pembuka atau penutup."""
 
     insights_text = json.dumps(insights, ensure_ascii=False, indent=2)
     user_prompt = f"""Buat laporan naratif berdasarkan informasi berikut:
@@ -216,7 +283,14 @@ INSIGHT DAN REKOMENDASI:
 """
     
     response = _call_openai(system_prompt, user_prompt, temperature=0.6)
+    
+    # Clean up any markdown code block wrappers
     response = response.replace("```html", "").replace("```", "").strip()
+    
+    # Remove any leading text before the first <h3>
+    h3_index = response.find("<h3>")
+    if h3_index > 0:
+        response = response[h3_index:]
     
     logger.info("Laporan naratif berhasil di-generate dari OpenAI")
     return response
