@@ -1,0 +1,17 @@
+# ============================================
+# Apriori App — Root .gitignore
+# ============================================
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Gemini AI
+.gemini/
