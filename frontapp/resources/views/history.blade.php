@@ -1,94 +1,107 @@
 @extends('layouts.app')
 
 @section('title', 'Riwayat Analisa')
-@section('page-title', 'Riwayat Analisa')
 
 @section('content')
-    <div class="row">
-        <div class="col-12">
-            <div class="table-card">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <span><i class="bi bi-clock-history me-2"></i>Semua Aktivitas Analisa</span>
-                    <a href="{{ route('analisa.create') }}" class="btn btn-sm btn-primary">
-                        <i class="bi bi-plus-circle me-1"></i>Analisa Baru
-                    </a>
-                </div>
-                <div class="table-responsive">
-                    <table class="table">
-                        <thead>
-                            <tr>
-                                <th>#</th>
-                                <th>Judul</th>
-                                <th>File</th>
-                                <th>Transaksi</th>
-                                <th>Rules</th>
-                                <th>Status</th>
-                                <th>Tanggal</th>
-                                <th>Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @forelse($activities as $index => $activity)
-                                <tr>
-                                    <td class="text-muted">{{ $activities->firstItem() + $index }}</td>
-                                    <td class="fw-medium">{{ $activity->title }}</td>
-                                    <td>
-                                        <span class="text-muted">
-                                            <i class="bi bi-file-earmark-spreadsheet me-1"></i>{{ $activity->file_name }}
-                                        </span>
-                                    </td>
-                                    <td>{{ number_format($activity->total_transactions) }}</td>
-                                    <td>{{ number_format($activity->total_rules) }}</td>
-                                    <td>
-                                        <span class="badge {{ $activity->status_badge }}">
-                                            {{ $activity->status_label }}
-                                        </span>
-                                    </td>
-                                    <td class="text-muted">
-                                        {{ $activity->created_at->locale('id')->isoFormat('D MMM Y, HH:mm') }}</td>
-                                    <td>
+    <!-- Page Header -->
+    <div class="page-header" style="display: flex; align-items: flex-end; justify-content: space-between;">
+        <div>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Dashboard</a></li>
+                    <li class="breadcrumb-item active">Riwayat</li>
+                </ol>
+            </nav>
+            <h1>Riwayat Analisa</h1>
+        </div>
+        <div style="padding-bottom: 4px;">
+            <a href="{{ route('analisa.create') }}" class="btn-atl-primary">
+                <i class="bi bi-plus"></i> Analisa Baru
+            </a>
+        </div>
+    </div>
+
+    <div class="page-content">
+        <div class="atl-card">
+            @if($activities->count() > 0)
+                <table class="atl-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 40px;">#</th>
+                            <th>Judul</th>
+                            <th>Transaksi</th>
+                            <th>Rules</th>
+                            <th>Status</th>
+                            <th>Tanggal</th>
+                            <th style="width: 80px;"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach($activities as $index => $activity)
+                            <tr class="{{ $activity->isCompleted() ? 'clickable-row' : '' }}" @if($activity->isCompleted())
+                            onclick="window.location='{{ route('activity.show', $activity->id) }}'" @endif>
+                                <td style="color: var(--N200);">{{ $activities->firstItem() + $index }}</td>
+                                <td>
+                                    <div style="font-weight: 500;">
                                         @if($activity->isCompleted())
                                             <a href="{{ route('activity.show', $activity->id) }}"
-                                                class="btn btn-sm btn-outline-primary">
-                                                <i class="bi bi-eye"></i> Detail
-                                            </a>
-                                        @elseif($activity->isProcessing())
-                                            <span class="text-info small">
-                                                <div class="spinner-border spinner-border-sm" role="status"></div>
-                                                Memproses...
-                                            </span>
-                                        @elseif($activity->status === 'failed')
-                                            <button class="btn btn-sm btn-outline-danger"
-                                                onclick="showError('Gagal', '{{ $activity->error_message }}')">
-                                                <i class="bi bi-info-circle"></i> Info
-                                            </button>
+                                                style="color: var(--N800);">{{ $activity->title }}</a>
+                                        @else
+                                            {{ $activity->title }}
                                         @endif
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="8" class="text-center text-muted py-5">
-                                        <i class="bi bi-inbox" style="font-size: 3rem;"></i>
-                                        <p class="mt-3 mb-2 fw-medium">Belum ada riwayat analisa</p>
-                                        <p class="text-muted mb-3">Mulai analisa pertama Anda sekarang!</p>
-                                        <a href="{{ route('analisa.create') }}" class="btn btn-primary">
-                                            <i class="bi bi-plus-circle me-2"></i>Analisa Baru
+                                    </div>
+                                    <div style="font-size: 12px; color: var(--N200);">
+                                        <i class="bi bi-file-earmark me-1"></i>{{ $activity->file_name }}
+                                    </div>
+                                </td>
+                                <td>{{ number_format($activity->total_transactions) }}</td>
+                                <td>{{ number_format($activity->total_rules) }}</td>
+                                <td>
+                                    @if($activity->status === 'completed')
+                                        <span class="lozenge lozenge-success">Selesai</span>
+                                    @elseif($activity->status === 'processing')
+                                        <span class="lozenge lozenge-info">Diproses</span>
+                                    @elseif($activity->status === 'failed')
+                                        <span class="lozenge lozenge-danger">Gagal</span>
+                                    @else
+                                        <span class="lozenge lozenge-default">Menunggu</span>
+                                    @endif
+                                </td>
+                                <td style="color: var(--N200); font-size: 13px;">
+                                    {{ $activity->created_at->locale('id')->isoFormat('D MMM Y, HH:mm') }}</td>
+                                <td>
+                                    @if($activity->isCompleted())
+                                        <a href="{{ route('activity.show', $activity->id) }}" class="btn-atl-subtle"
+                                            title="Lihat detail">
+                                            <i class="bi bi-arrow-right"></i>
                                         </a>
-                                    </td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
+                                    @elseif($activity->status === 'failed')
+                                        <button class="btn-atl-subtle" style="color: var(--R300);"
+                                            onclick="event.stopPropagation(); showError('Error', '{{ addslashes($activity->error_message) }}')">
+                                            <i class="bi bi-exclamation-triangle"></i>
+                                        </button>
+                                    @endif
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
 
                 @if($activities->hasPages())
-                    <div class="card-footer bg-white border-top">
-                        <div class="d-flex justify-content-center">
-                            {{ $activities->links() }}
-                        </div>
+                    <div style="padding: 12px 16px; border-top: 1px solid var(--N30); display: flex; justify-content: center;">
+                        {{ $activities->links() }}
                     </div>
                 @endif
-            </div>
+            @else
+                <div class="empty-state">
+                    <div class="empty-icon"><i class="bi bi-inbox"></i></div>
+                    <h3>Belum ada riwayat analisa</h3>
+                    <p>Mulai analisa pertama Anda dengan mengupload file data penjualan</p>
+                    <a href="{{ route('analisa.create') }}" class="btn-atl-primary">
+                        <i class="bi bi-plus"></i> Analisa Baru
+                    </a>
+                </div>
+            @endif
         </div>
     </div>
 @endsection

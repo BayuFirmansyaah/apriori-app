@@ -11,262 +11,563 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Bootstrap Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
     <style>
+        /* ======================================
+           ATLASSIAN / JIRA DESIGN SYSTEM
+           ====================================== */
         :root {
-            --primary: #4361ee;
-            --primary-light: #4895ef;
-            --secondary: #3f37c9;
-            --accent: #4cc9f0;
-            --success: #06d6a0;
-            --warning: #ffd166;
-            --danger: #ef476f;
-            --dark: #1a1a2e;
-            --sidebar-width: 260px;
+            /* Atlassian Neutral Palette */
+            --N0: #FFFFFF;
+            --N10: #FAFBFC;
+            --N20: #F4F5F7;
+            --N30: #EBECF0;
+            --N40: #DFE1E6;
+            --N50: #C1C7D0;
+            --N60: #B3BAC5;
+            --N80: #97A0AF;
+            --N100: #7A869A;
+            --N200: #6B778C;
+            --N300: #5E6C84;
+            --N400: #505F79;
+            --N500: #42526E;
+            --N600: #344563;
+            --N700: #253858;
+            --N800: #172B4D;
+            --N900: #091E42;
+
+            /* Atlassian Blue */
+            --B50: #DEEBFF;
+            --B75: #B3D4FF;
+            --B100: #4C9AFF;
+            --B200: #2684FF;
+            --B300: #0065FF;
+            --B400: #0052CC;
+            --B500: #0747A6;
+
+            /* Atlassian Green */
+            --G50: #E3FCEF;
+            --G75: #ABF5D1;
+            --G200: #57D9A3;
+            --G300: #36B37E;
+            --G400: #00875A;
+
+            /* Atlassian Yellow */
+            --Y50: #FFFAE6;
+            --Y75: #FFF0B3;
+            --Y200: #FFC400;
+            --Y300: #FFAB00;
+
+            /* Atlassian Red */
+            --R50: #FFEBE6;
+            --R75: #FFBDAD;
+            --R300: #FF5630;
+            --R400: #DE350B;
+
+            /* Atlassian Purple */
+            --P50: #EAE6FF;
+            --P300: #6554C0;
+            --P400: #5243AA;
+
+            /* Atlassian Teal */
+            --T50: #E6FCFF;
+            --T300: #00B8D9;
+
+            --sidebar-width: 240px;
+            --topbar-height: 56px;
         }
 
         * {
-            font-family: 'Inter', sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
         }
 
         body {
-            background-color: #f0f2f5;
-            min-height: 100vh;
+            background-color: var(--N10);
+            color: var(--N800);
+            font-size: 14px;
+            line-height: 1.42857143;
+            margin: 0;
         }
 
-        /* Sidebar */
-        .sidebar {
-            width: var(--sidebar-width);
-            min-height: 100vh;
-            background: linear-gradient(180deg, var(--dark) 0%, #16213e 100%);
+        a {
+            color: var(--B400);
+            text-decoration: none;
+        }
+
+        a:hover {
+            color: var(--B300);
+            text-decoration: underline;
+        }
+
+        /* ============ TOP NAV BAR (Atlassian style) ============ */
+        .topbar {
             position: fixed;
             top: 0;
             left: 0;
-            z-index: 1000;
-            transition: transform 0.3s ease;
-        }
-
-        .sidebar .brand {
-            padding: 1.5rem;
+            right: 0;
+            height: var(--topbar-height);
+            background: var(--B500);
             display: flex;
             align-items: center;
-            gap: 0.75rem;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 0 12px;
+            z-index: 1100;
+            gap: 8px;
         }
 
-        .sidebar .brand-icon {
-            width: 40px;
-            height: 40px;
-            background: linear-gradient(135deg, var(--primary), var(--accent));
-            border-radius: 10px;
+        .topbar .brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 3px;
+            cursor: default;
+        }
+
+        .topbar .brand-icon {
+            width: 32px;
+            height: 32px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.25rem;
-            color: white;
+            font-size: 16px;
         }
 
-        .sidebar .brand-text {
-            color: white;
-            font-weight: 700;
-            font-size: 1.1rem;
+        .topbar .brand-name {
+            font-weight: 600;
+            font-size: 14px;
+            letter-spacing: -0.003em;
         }
 
-        .sidebar .brand-subtitle {
-            color: rgba(255, 255, 255, 0.5);
-            font-size: 0.7rem;
-            text-transform: uppercase;
-            letter-spacing: 1px;
+        .topbar .nav-items {
+            display: flex;
+            gap: 4px;
+            margin-left: 16px;
         }
 
-        .sidebar .nav-menu {
-            padding: 1rem 0;
-        }
-
-        .sidebar .nav-link {
-            padding: 0.75rem 1.5rem;
-            color: rgba(255, 255, 255, 0.6);
+        .topbar .nav-item {
+            color: rgba(255, 255, 255, 0.85);
+            padding: 6px 12px;
+            border-radius: 3px;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background 0.1s;
+            cursor: pointer;
             display: flex;
             align-items: center;
-            gap: 0.75rem;
-            font-size: 0.9rem;
+            gap: 6px;
+        }
+
+        .topbar .nav-item:hover {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            text-decoration: none;
+        }
+
+        .topbar .nav-item.active {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+
+        .topbar .nav-item i {
+            font-size: 15px;
+        }
+
+        /* ============ LEFT SIDEBAR ============ */
+        .sidebar {
+            position: fixed;
+            top: var(--topbar-height);
+            left: 0;
+            bottom: 0;
+            width: var(--sidebar-width);
+            background: var(--N0);
+            border-right: 1px solid var(--N30);
+            overflow-y: auto;
+            z-index: 1000;
+            padding: 16px 0;
+        }
+
+        .sidebar .sidebar-section {
+            padding: 0 8px;
+            margin-bottom: 16px;
+        }
+
+        .sidebar .sidebar-heading {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--N200);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            padding: 8px 12px 4px;
+        }
+
+        .sidebar .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 12px;
+            border-radius: 3px;
+            color: var(--N500);
+            font-size: 14px;
+            font-weight: 400;
+            transition: background 0.1s, color 0.1s;
+        }
+
+        .sidebar .sidebar-link:hover {
+            background: var(--N20);
+            color: var(--N800);
+            text-decoration: none;
+        }
+
+        .sidebar .sidebar-link.active {
+            background: var(--B50);
+            color: var(--B400);
             font-weight: 500;
-            transition: all 0.2s ease;
-            border-left: 3px solid transparent;
         }
 
-        .sidebar .nav-link:hover {
-            color: white;
-            background: rgba(255, 255, 255, 0.05);
-        }
-
-        .sidebar .nav-link.active {
-            color: white;
-            background: rgba(67, 97, 238, 0.15);
-            border-left-color: var(--primary);
-        }
-
-        .sidebar .nav-link i {
-            font-size: 1.1rem;
-            width: 24px;
+        .sidebar .sidebar-link i {
+            font-size: 16px;
+            width: 20px;
             text-align: center;
+            flex-shrink: 0;
         }
 
-        /* Main Content */
+        .sidebar .sidebar-link.active i {
+            color: var(--B400);
+        }
+
+        .sidebar .sidebar-divider {
+            height: 1px;
+            background: var(--N30);
+            margin: 8px 12px;
+        }
+
+        .sidebar .project-info {
+            padding: 12px;
+            margin: 0 8px;
+            background: var(--N20);
+            border-radius: 3px;
+        }
+
+        .sidebar .project-info .project-icon {
+            width: 24px;
+            height: 24px;
+            background: linear-gradient(135deg, var(--B400), var(--P400));
+            border-radius: 3px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .sidebar .project-info .project-name {
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--N800);
+        }
+
+        .sidebar .project-info .project-type {
+            font-size: 12px;
+            color: var(--N200);
+        }
+
+        /* ============ MAIN CONTENT ============ */
         .main-content {
             margin-left: var(--sidebar-width);
-            min-height: 100vh;
+            margin-top: var(--topbar-height);
+            min-height: calc(100vh - var(--topbar-height));
         }
 
-        /* Top Header */
-        .top-header {
-            background: white;
-            padding: 1rem 2rem;
-            border-bottom: 1px solid #e5e7eb;
+        .page-header {
+            background: var(--N0);
+            border-bottom: 1px solid var(--N30);
+            padding: 20px 32px 16px;
+        }
+
+        .page-header .breadcrumb {
+            margin-bottom: 4px;
+            font-size: 13px;
+        }
+
+        .page-header .breadcrumb-item+.breadcrumb-item::before {
+            content: "/";
+            color: var(--N80);
+        }
+
+        .page-header .breadcrumb-item a {
+            color: var(--N200);
+        }
+
+        .page-header .breadcrumb-item.active {
+            color: var(--N200);
+        }
+
+        .page-header h1 {
+            font-size: 24px;
+            font-weight: 500;
+            color: var(--N900);
+            margin: 0;
+            line-height: 1.2;
+        }
+
+        .page-content {
+            padding: 24px 32px;
+        }
+
+        /* ============ CARDS — Atlassian ============ */
+        .atl-card {
+            background: var(--N0);
+            border: 1px solid var(--N30);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .atl-card .card-header {
+            background: var(--N0);
+            border-bottom: 1px solid var(--N30);
+            padding: 12px 16px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--N800);
             display: flex;
             align-items: center;
             justify-content: space-between;
         }
 
-        .top-header h1 {
-            font-size: 1.25rem;
-            font-weight: 600;
-            color: var(--dark);
-            margin: 0;
+        .atl-card .card-body {
+            padding: 16px;
         }
 
-        .page-content {
-            padding: 2rem;
+        /* ============ STAT PANELS ============ */
+        .stat-panel {
+            background: var(--N0);
+            border: 1px solid var(--N30);
+            border-radius: 3px;
+            padding: 16px 20px;
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
         }
 
-        /* Cards */
-        .stat-card {
-            background: white;
-            border-radius: 12px;
-            padding: 1.5rem;
-            border: none;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
-        }
-
-        .stat-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-        }
-
-        .stat-card .stat-icon {
-            width: 48px;
-            height: 48px;
-            border-radius: 12px;
+        .stat-panel .stat-icon-wrap {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.25rem;
-            color: white;
+            font-size: 18px;
+            flex-shrink: 0;
         }
 
-        .stat-card .stat-value {
-            font-size: 1.75rem;
-            font-weight: 700;
-            color: var(--dark);
+        .stat-panel .stat-content .stat-value {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--N900);
+            line-height: 1.2;
         }
 
-        .stat-card .stat-label {
-            font-size: 0.8rem;
-            color: #6b7280;
+        .stat-panel .stat-content .stat-label {
+            font-size: 12px;
+            color: var(--N200);
             font-weight: 500;
-        }
-
-        /* Table */
-        .table-card {
-            background: white;
-            border-radius: 12px;
-            border: none;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-            overflow: hidden;
-        }
-
-        .table-card .card-header {
-            background: white;
-            border-bottom: 1px solid #e5e7eb;
-            padding: 1.25rem 1.5rem;
-            font-weight: 600;
-        }
-
-        .table-card .table {
-            margin-bottom: 0;
-        }
-
-        .table-card .table th {
-            background: #f8f9fa;
-            font-size: 0.8rem;
-            font-weight: 600;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
-            color: #6b7280;
-            border-bottom: 1px solid #e5e7eb;
-            padding: 0.75rem 1rem;
+            letter-spacing: 0.04em;
+            margin-top: 2px;
         }
 
-        .table-card .table td {
-            padding: 0.75rem 1rem;
+        /* ============ TABLES — Atlassian ============ */
+        .atl-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .atl-table thead th {
+            padding: 8px 12px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--N200);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            border-bottom: 2px solid var(--N40);
+            background: var(--N0);
+            white-space: nowrap;
+        }
+
+        .atl-table tbody td {
+            padding: 8px 12px;
+            font-size: 14px;
+            color: var(--N800);
+            border-bottom: 1px solid var(--N30);
             vertical-align: middle;
-            font-size: 0.9rem;
         }
 
-        .table-card .table tbody tr {
-            transition: background 0.15s ease;
+        .atl-table tbody tr:hover {
+            background: var(--N10);
         }
 
-        .table-card .table tbody tr:hover {
-            background: #f8f9fa;
+        .atl-table tbody tr:last-child td {
+            border-bottom: none;
         }
 
-        /* Buttons */
-        .btn-primary {
-            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+        /* ============ LOZENGES (Status pills) — Atlassian ============ */
+        .lozenge {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+            line-height: 1.6;
+        }
+
+        .lozenge-success {
+            background: var(--G50);
+            color: var(--G400);
+        }
+
+        .lozenge-info {
+            background: var(--B50);
+            color: var(--B400);
+        }
+
+        .lozenge-warning {
+            background: var(--Y50);
+            color: #974F0C;
+        }
+
+        .lozenge-danger {
+            background: var(--R50);
+            color: var(--R400);
+        }
+
+        .lozenge-default {
+            background: var(--N20);
+            color: var(--N400);
+        }
+
+        /* ============ BUTTONS — Atlassian ============ */
+        .btn-atl-primary {
+            background: var(--B400);
+            color: white;
             border: none;
+            padding: 6px 12px;
+            border-radius: 3px;
+            font-size: 14px;
             font-weight: 500;
+            cursor: pointer;
+            transition: background 0.1s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
         }
 
-        .btn-primary:hover {
-            background: linear-gradient(135deg, var(--secondary), var(--primary));
+        .btn-atl-primary:hover {
+            background: var(--B300);
+            color: white;
+            text-decoration: none;
         }
 
-        /* Badge */
-        .badge {
+        .btn-atl-default {
+            background: var(--N20);
+            color: var(--N500);
+            border: none;
+            padding: 6px 12px;
+            border-radius: 3px;
+            font-size: 14px;
             font-weight: 500;
-            font-size: 0.75rem;
-            padding: 0.4em 0.75em;
-            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.1s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
         }
 
-        /* Mobile toggle */
-        .sidebar-toggle {
-            display: none;
+        .btn-atl-default:hover {
+            background: var(--N30);
+            color: var(--N800);
+            text-decoration: none;
         }
 
+        .btn-atl-subtle {
+            background: transparent;
+            color: var(--N200);
+            border: none;
+            padding: 6px 8px;
+            border-radius: 3px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background 0.1s;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .btn-atl-subtle:hover {
+            background: var(--N20);
+            color: var(--N800);
+            text-decoration: none;
+        }
+
+        /* ============ EMPTY STATE ============ */
+        .empty-state {
+            padding: 48px 24px;
+            text-align: center;
+        }
+
+        .empty-state .empty-icon {
+            font-size: 48px;
+            color: var(--N50);
+            margin-bottom: 16px;
+        }
+
+        .empty-state h3 {
+            font-size: 20px;
+            font-weight: 500;
+            color: var(--N800);
+            margin-bottom: 8px;
+        }
+
+        .empty-state p {
+            font-size: 14px;
+            color: var(--N200);
+            margin-bottom: 20px;
+            max-width: 400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* ============ LINK STYLED AS ROW ============ */
+        .atl-table tbody tr.clickable-row {
+            cursor: pointer;
+        }
+
+        .atl-table tbody tr.clickable-row:hover {
+            background: var(--N20);
+        }
+
+        /* ============ RESPONSIVE ============ */
         @media (max-width: 768px) {
             .sidebar {
-                transform: translateX(-100%);
-            }
-
-            .sidebar.show {
-                transform: translateX(0);
+                display: none;
             }
 
             .main-content {
                 margin-left: 0;
             }
 
-            .sidebar-toggle {
-                display: block;
+            .page-content {
+                padding: 16px;
             }
 
-            .page-content {
-                padding: 1rem;
+            .page-header {
+                padding: 16px;
             }
         }
     </style>
@@ -274,56 +575,81 @@
 </head>
 
 <body>
-    <!-- Sidebar -->
-    <nav class="sidebar" id="sidebar">
+    <!-- Atlassian Top Navigation -->
+    <nav class="topbar">
         <div class="brand">
             <div class="brand-icon">
                 <i class="bi bi-graph-up-arrow"></i>
             </div>
-            <div>
-                <div class="brand-text">Apriori App</div>
-                <div class="brand-subtitle">Market Basket Analysis</div>
-            </div>
+            <span class="brand-name">Apriori App</span>
         </div>
 
-        <div class="nav-menu">
-            <a href="{{ route('dashboard') }}" class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
-                <i class="bi bi-grid-1x2-fill"></i>
-                <span>Dashboard</span>
+        <div class="nav-items">
+            <a href="{{ route('dashboard') }}" class="nav-item {{ request()->routeIs('dashboard') ? 'active' : '' }}">
+                Dashboard
             </a>
             <a href="{{ route('analisa.create') }}"
-                class="nav-link {{ request()->routeIs('analisa.*') ? 'active' : '' }}">
-                <i class="bi bi-cloud-arrow-up-fill"></i>
-                <span>Analisa Baru</span>
+                class="nav-item {{ request()->routeIs('analisa.*') ? 'active' : '' }}">
+                Analisa
             </a>
             <a href="{{ route('history.index') }}"
-                class="nav-link {{ request()->routeIs('history.*') || request()->routeIs('activity.*') ? 'active' : '' }}">
-                <i class="bi bi-clock-history"></i>
-                <span>Riwayat Analisa</span>
+                class="nav-item {{ request()->routeIs('history.*') || request()->routeIs('activity.*') ? 'active' : '' }}">
+                Riwayat
             </a>
         </div>
     </nav>
 
-    <!-- Main Content -->
-    <main class="main-content">
-        <!-- Top Header -->
-        <div class="top-header">
-            <div class="d-flex align-items-center gap-3">
-                <button class="btn btn-link sidebar-toggle text-dark p-0"
-                    onclick="document.getElementById('sidebar').classList.toggle('show')">
-                    <i class="bi bi-list fs-4"></i>
-                </button>
-                <h1>@yield('page-title', 'Dashboard')</h1>
-            </div>
-            <div class="text-muted small">
-                <i class="bi bi-calendar3"></i> {{ now()->locale('id')->isoFormat('dddd, D MMMM Y') }}
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-section">
+            <div class="project-info d-flex align-items-center gap-10" style="gap:10px;">
+                <div class="project-icon">
+                    <i class="bi bi-diagram-3"></i>
+                </div>
+                <div>
+                    <div class="project-name">Market Basket</div>
+                    <div class="project-type">Analisis Apriori</div>
+                </div>
             </div>
         </div>
 
-        <!-- Page Content -->
-        <div class="page-content">
-            @yield('content')
+        <div class="sidebar-section">
+            <div class="sidebar-heading">Menu Utama</div>
+            <a href="{{ route('dashboard') }}"
+                class="sidebar-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
+                <i class="bi bi-grid-1x2"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="{{ route('analisa.create') }}"
+                class="sidebar-link {{ request()->routeIs('analisa.*') ? 'active' : '' }}">
+                <i class="bi bi-plus-square"></i>
+                <span>Analisa Baru</span>
+            </a>
+            <a href="{{ route('history.index') }}"
+                class="sidebar-link {{ request()->routeIs('history.*') || request()->routeIs('activity.*') ? 'active' : '' }}">
+                <i class="bi bi-clock-history"></i>
+                <span>Riwayat Analisa</span>
+            </a>
         </div>
+
+        <div class="sidebar-divider"></div>
+
+        <div class="sidebar-section">
+            <div class="sidebar-heading">Informasi</div>
+            <a href="#" class="sidebar-link">
+                <i class="bi bi-info-circle"></i>
+                <span>Tentang Apriori</span>
+            </a>
+            <a href="#" class="sidebar-link">
+                <i class="bi bi-question-circle"></i>
+                <span>Panduan Penggunaan</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        @yield('content')
     </main>
 
     <!-- Bootstrap 5 JS -->
@@ -332,42 +658,33 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
     <script>
-        // CSRF token for AJAX requests
         const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
 
-        // Helper: SweetAlert success
         function showSuccess(title, text) {
             return Swal.fire({
-                icon: 'success',
-                title: title,
-                text: text,
+                icon: 'success', title, text,
                 confirmButtonText: 'OK',
-                confirmButtonColor: '#4361ee',
+                confirmButtonColor: '#0052CC',
+                customClass: { popup: 'swal-atl' }
             });
         }
 
-        // Helper: SweetAlert error
         function showError(title, text) {
             return Swal.fire({
-                icon: 'error',
-                title: title,
-                text: text,
+                icon: 'error', title, text,
                 confirmButtonText: 'OK',
-                confirmButtonColor: '#ef476f',
+                confirmButtonColor: '#DE350B',
+                customClass: { popup: 'swal-atl' }
             });
         }
 
-        // Helper: SweetAlert loading
         function showLoading(title, text) {
             Swal.fire({
-                title: title,
-                text: text,
+                title, text,
                 allowOutsideClick: false,
                 allowEscapeKey: false,
                 showConfirmButton: false,
-                didOpen: () => {
-                    Swal.showLoading();
-                },
+                didOpen: () => Swal.showLoading(),
             });
         }
     </script>
